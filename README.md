@@ -51,22 +51,10 @@ The dataset is a snapshot without a time dimension. It is suited to comparisons,
 
 | Chart | Question | Rationale |
 |---|---|---|
-| Ranking and sectors (bars) | Which company or sector is larger? | Positions along a common scale are judged more accurately than angles and areas [1], so no pie charts are used. |
-| Profile (dots) | Where does a company rank in the DAX? | Ranks are robust to outliers, which are common in financial ratios [2]. |
-| Market value and revenue (scatter) | How does the market value a company relative to its revenue? | Firm sizes are highly skewed [3], hence the logarithmic axes. |
-| Price-earnings ratio (dumbbell) | How does the expected ratio differ from today's? | Compared within the sector, on a logarithmic axis because of outliers [2]. |
-
-For the same reason, the key figures are compared with the median rather than the mean.
-
-The layout runs from the most important information at the top to details at the bottom. This was the most
-common layout pattern in a study of 144 dashboards [4]. Color only marks the selected companies.
-
-### References
-
-1. Cleveland & McGill (1986): [An experiment in graphical perception](https://vis.arc.vt.edu/%7Enpolys/projects/safas/science.pdf)
-2. Coenders & Arimany Serrat (2023): [Accounting statement analysis at industry level](https://arxiv.org/abs/2305.16842)
-3. Axtell (2001): [Zipf Distribution of U.S. Firm Sizes](https://facweb.ischool.illinois.edu/sigmetrics/2001-November/000485.html) (abstract)
-4. Bach et al. (2022): [Dashboard Design Patterns](https://arxiv.org/abs/2205.00757)
+| Ranking and sectors (bars) | Which company or sector is larger? | Positions along a common scale are judged more accurately than angles and areas, so no pie charts are used. |
+| Profile (dots) | Where does a company rank in the DAX? | Ranks are robust to outliers, which are common in financial ratios. |
+| Market value and revenue (scatter) | How does the market value a company relative to its revenue? | Firm sizes are highly skewed, hence the logarithmic axes. |
+| Price-earnings ratio (dumbbell) | How does the expected ratio differ from today's? | Compared within the sector, on a logarithmic axis because of outliers. |
 
 ## Notes on the data
 
