@@ -8,6 +8,9 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 
 ![Dashboard comparing SAP and Allianz](docs/screenshot.jpg)
 
+> **Note:** All data currently comes from a single static file (`data/dax_data.csv`) and is not updated
+> automatically. See [Roadmap](#roadmap) for the planned next step.
+
 ## Features
 
 - Select a company and optionally compare it with a second one
@@ -74,5 +77,11 @@ common layout pattern in a study of 144 dashboards [4]. Color only marks the sel
   industrial companies.
 - Missing values are shown as "–" (Bayer's price-earnings ratio due to a loss, Zalando's dividend yield).
 - Remarks on individual companies are stored in the `Bemerkung` column and displayed in the dashboard.
+
+## Roadmap
+
+- **Dynamic data:** retrieve the data dynamically from an external source instead of the static CSV file.
+
+---
 
 This project is for informational purposes only and does not constitute investment advice.
