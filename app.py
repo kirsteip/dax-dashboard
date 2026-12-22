@@ -27,6 +27,10 @@ names = sorted(df["name"], key=str.lower)
 # Create the app. The title appears in the browser tab.
 app = Dash(__name__, title="DAX 40 Dashboard")
 
+# Dash is built on top of Flask, a library for web servers. On a real server,
+# the program gunicorn starts our app and looks for this variable: gunicorn app:server
+server = app.server
+
 
 # --- Building blocks ---------------------------------------------------------
 # These functions create parts of the page, so we do not have to repeat ourselves.
