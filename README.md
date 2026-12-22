@@ -70,6 +70,11 @@ The dataset is a snapshot without a time dimension. It is suited to comparisons,
 
 - **Dynamic data:** retrieve the data dynamically from an external source instead of the static CSV file.
 
+## License
+
+The source code is available under the [MIT License](LICENSE). The license does not cover the dataset in `data/`,
+which contains figures from third-party sources.
+
 ---
 
 This project is for informational purposes only and does not constitute investment advice.
