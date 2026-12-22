@@ -1,77 +1,78 @@
 # DAX 40 Dashboard
 
-**Alle 40 DAX-Konzerne auf einen Blick: auswählen, vergleichen, verstehen.**
+An interactive dashboard for exploring and comparing key figures of the 40 companies in the DAX,
+built with [Dash](https://dash.plotly.com), [Plotly](https://plotly.com/python/) and
+[pandas](https://pandas.pydata.org). The user interface is in German.
 
-### 👉 [Jetzt live ausprobieren: app.kirstein.cloud](https://app.kirstein.cloud)
+Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 
-Ohne Installation und ohne Anmeldung, auch auf dem Handy.
+![Dashboard comparing SAP and Allianz](docs/screenshot.jpg)
 
-[![Das Dashboard vergleicht SAP mit der Allianz](docs/screenshot.jpg)](https://app.kirstein.cloud)
+## Features
 
-Wie viel ist SAP im Vergleich zur Allianz wert? Wer macht aus seinem Umsatz den meisten Gewinn?
-Welche Branche prägt den DAX? Das Dashboard beantwortet solche Fragen mit wenigen Klicks.
+- Select a company and optionally compare it with a second one
+- Key figures shown next to the DAX median
+- Ranking of all companies by a selectable metric
+- Rank profile, market value vs. revenue, price-earnings ratios within the sector, and sector weights
+- Full data table and a responsive layout for smaller screens
 
-## Highlights
+## Getting started
 
-- **Direkter Vergleich:** Zwei Unternehmen nebeneinander, in Blau und Orange durch alle Diagramme.
-- **Einordnung statt nackter Zahlen:** Jede Kennzahl steht neben dem DAX-Median, dazu kommt der Rang im Index.
-- **Fünf interaktive Diagramme:** Rangliste, Profil, Börsenwert und Umsatz, KGV im Sektor, Sektorgewichte.
-- **Durchdachte Darstellung:** Die Wahl der Diagramme stützt sich auf [wissenschaftliche Studien](#warum-diese-diagramme).
-- **Code zum Lernen:** Wenige kurze Dateien, ausführlich auf Englisch kommentiert und für Einsteiger lesbar.
-
-Gebaut mit [Dash](https://dash.plotly.com), [Plotly](https://plotly.com/python/) und [pandas](https://pandas.pydata.org).
-
-## Lokal starten
-
-Benötigt Python 3.13 (damit getestet).
+Tested with Python 3.13.
 
 ```bash
+git clone https://github.com/kirsteip/data-analysis.git
+cd data-analysis
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python app.py
 ```
 
-Danach im Browser <http://localhost:8050> öffnen. Ist der Port belegt: `PORT=8051 python app.py`.
+Then open <http://localhost:8050>. If the port is already in use, run `PORT=8051 python app.py`.
 
-## Aufbau
+## Project structure
 
-| Datei | Aufgabe |
+| File | Purpose |
 |---|---|
-| `data.py` | CSV laden, Spalten umbenennen, Zahlen formatieren |
-| `charts.py` | Eine Funktion pro Diagramm |
-| `app.py` | Seitenaufbau und Interaktion |
-| `assets/style.css` | Aussehen der Seite |
-| `data/dax_data.csv` | Datensatz |
-| `docs/screenshot.jpg` | Bild für diese README |
+| `app.py` | Page layout and interaction |
+| `charts.py` | One function per chart |
+| `data.py` | Loads the CSV file and formats numbers |
+| `assets/style.css` | Styling |
+| `data/dax_data.csv` | Dataset |
+| `docs/screenshot.jpg` | Image used in this README |
 
-## Warum diese Diagramme?
+## Chart selection
 
-Der Datensatz ist eine Momentaufnahme ohne Zeitverlauf. Er eignet sich für Vergleiche, nicht für Kursverläufe.
+The dataset is a snapshot without a time dimension. It is suited to comparisons, not to price histories.
 
-| Diagramm | Frage | Grundlage |
+| Chart | Question | Rationale |
 |---|---|---|
-| Rangliste, Sektoren (Balken) | Wer ist größer? | Positionen auf einer gemeinsamen Skala werden genauer abgelesen als Winkel und Flächen [1]. Deshalb keine Torten. |
-| Profil (Punkte) | Wo steht die Firma im DAX? | Ränge sind robust gegen Ausreißer, die bei Finanzkennzahlen häufig sind [2]. |
-| Börsenwert und Umsatz (Streudiagramm) | Wie hoch bewertet die Börse den Umsatz? | Firmengrößen sind sehr ungleich verteilt [3], daher logarithmische Achsen. |
-| KGV im Sektor (Hantel) | Welche Gewinnentwicklung wird erwartet? | Vergleich innerhalb des Sektors, logarithmisch wegen der Ausreißer [2]. |
+| Ranking and sectors (bars) | Which company or sector is larger? | Positions along a common scale are judged more accurately than angles and areas [1], so no pie charts are used. |
+| Profile (dots) | Where does a company rank in the DAX? | Ranks are robust to outliers, which are common in financial ratios [2]. |
+| Market value and revenue (scatter) | How does the market value a company relative to its revenue? | Firm sizes are highly skewed [3], hence the logarithmic axes. |
+| Price-earnings ratio (dumbbell) | How does the expected ratio differ from today's? | Compared within the sector, on a logarithmic axis because of outliers [2]. |
 
-Aus demselben Grund zeigen die Kacheln den Median und nicht den Durchschnitt.
+For the same reason, the key figures are compared with the median rather than the mean.
 
-Das Layout ordnet von oben nach unten, vom Wichtigsten zum Detail. Dieses Muster war in einer Untersuchung
-von 144 Dashboards das häufigste [4]. Farbe markiert nur die Auswahl, alles andere bleibt grau.
+The layout runs from the most important information at the top to details at the bottom. This was the most
+common layout pattern in a study of 144 dashboards [4]. Color only marks the selected companies.
+
+### References
 
 1. Cleveland & McGill (1986): [An experiment in graphical perception](https://vis.arc.vt.edu/%7Enpolys/projects/safas/science.pdf)
 2. Coenders & Arimany Serrat (2023): [Accounting statement analysis at industry level](https://arxiv.org/abs/2305.16842)
-3. Axtell (2001): [Zipf Distribution of U.S. Firm Sizes](https://facweb.ischool.illinois.edu/sigmetrics/2001-November/000485.html) (Abstract)
+3. Axtell (2001): [Zipf Distribution of U.S. Firm Sizes](https://facweb.ischool.illinois.edu/sigmetrics/2001-November/000485.html) (abstract)
 4. Bach et al. (2022): [Dashboard Design Patterns](https://arxiv.org/abs/2205.00757)
 
-## Hinweise zu den Daten
+## Notes on the data
 
-- Stand: Kurse 17.12.2026, Indexgewichte 07.11.2026, Umsatz und Gewinn der letzten 12 Monate.
-- Die Gewinnmarge ist selbst berechnet: Nettogewinn / Umsatz.
-- Bei Banken stehen Erträge statt Umsatz. Ihre Marge ist mit Industriefirmen nur bedingt vergleichbar.
-- Fehlende Werte erscheinen als „–“ (KGV von Bayer wegen Verlust, Dividende von Zalando).
-- Besonderheiten einzelner Firmen stehen in der Spalte `Bemerkung` und werden im Dashboard angezeigt.
+- Share prices and market values are as of 17 December 2026, index weights as of 7 November 2026.
+  Revenue and profit cover the last 12 months.
+- The profit margin is calculated as net profit divided by revenue.
+- For banks, the revenue column contains total income. Their margins are only partly comparable with those of
+  industrial companies.
+- Missing values are shown as "–" (Bayer's price-earnings ratio due to a loss, Zalando's dividend yield).
+- Remarks on individual companies are stored in the `Bemerkung` column and displayed in the dashboard.
 
-Keine Anlageberatung.
+This project is for informational purposes only and does not constitute investment advice.
