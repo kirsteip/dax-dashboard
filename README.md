@@ -1,9 +1,27 @@
 # DAX 40 Dashboard
 
-Interaktives Dashboard zu den 40 DAX-Konzernen, gebaut mit [Dash](https://dash.plotly.com) und Pandas.
-Ein Unternehmen auswählen, optional ein zweites zum Vergleich.
+**Alle 40 DAX-Konzerne auf einen Blick: auswählen, vergleichen, verstehen.**
 
-## Starten
+### 👉 [Jetzt live ausprobieren: app.kirstein.cloud](https://app.kirstein.cloud)
+
+Ohne Installation und ohne Anmeldung, auch auf dem Handy.
+
+[![Das Dashboard vergleicht SAP mit der Allianz](docs/screenshot.jpg)](https://app.kirstein.cloud)
+
+Wie viel ist SAP im Vergleich zur Allianz wert? Wer macht aus seinem Umsatz den meisten Gewinn?
+Welche Branche prägt den DAX? Das Dashboard beantwortet solche Fragen mit wenigen Klicks.
+
+## Highlights
+
+- **Direkter Vergleich:** Zwei Unternehmen nebeneinander, in Blau und Orange durch alle Diagramme.
+- **Einordnung statt nackter Zahlen:** Jede Kennzahl steht neben dem DAX-Median, dazu kommt der Rang im Index.
+- **Fünf interaktive Diagramme:** Rangliste, Profil, Börsenwert und Umsatz, KGV im Sektor, Sektorgewichte.
+- **Durchdachte Darstellung:** Die Wahl der Diagramme stützt sich auf [wissenschaftliche Studien](#warum-diese-diagramme).
+- **Code zum Lernen:** Wenige kurze Dateien, ausführlich auf Englisch kommentiert und für Einsteiger lesbar.
+
+Gebaut mit [Dash](https://dash.plotly.com), [Plotly](https://plotly.com/python/) und [pandas](https://pandas.pydata.org).
+
+## Lokal starten
 
 Benötigt Python 3.13 (damit getestet).
 
@@ -25,6 +43,7 @@ Danach im Browser <http://localhost:8050> öffnen. Ist der Port belegt: `PORT=80
 | `app.py` | Seitenaufbau und Interaktion |
 | `assets/style.css` | Aussehen der Seite |
 | `data/dax_data.csv` | Datensatz |
+| `docs/screenshot.jpg` | Bild für diese README |
 
 ## Warum diese Diagramme?
 
