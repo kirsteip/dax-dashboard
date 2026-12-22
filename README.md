@@ -24,8 +24,8 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 Tested with Python 3.13.
 
 ```bash
-git clone https://github.com/kirsteip/data-analysis.git
-cd data-analysis
+git clone https://github.com/kirsteip/dax-dashboard.git
+cd dax-dashboard
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
