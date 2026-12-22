@@ -1,0 +1,15 @@
+# Files and folders listed here are ignored by Git
+
+# Virtual environment (everyone creates their own, see README)
+.venv/
+
+# Python cache (created automatically)
+__pycache__/
+*.pyc
+
+# Local settings and secrets
+.env
+.claude/
+.idea/
+.vscode/
+.DS_Store
