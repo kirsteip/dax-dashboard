@@ -1,15 +1,13 @@
-"""
-data.py - loads the DAX data and formats numbers.
+"""Data access and number formatting for the DAX 40 dashboard.
 
-This file knows nothing about charts or the web page.
-Keeping these things separate makes each file easier to understand.
+This module is independent of Dash and Plotly. To use a different data source,
+replace the body of load_data() and keep the DataFrame structure it documents.
 """
-# pandas is the standard library for tables in Python. "pd" is its usual short name.
 import pandas as pd
 
-# The CSV file has long column names. This dictionary maps each long name
-# to a short one, so we can write df["umsatz"] later on.
-# Pattern:  "name in the CSV": "name in our code"
+# Maps CSV headers to the column names used in the code. Only these columns are loaded.
+# Some headers contain a reporting date: when updating the CSV, adjust the headers here
+# and the dates in the page footer (app.py).
 COLUMNS = {
     "Name": "name",
     "Ticker": "ticker",
@@ -29,8 +27,10 @@ COLUMNS = {
     "Bemerkung": "bemerkung",
 }
 
-# All key figures (metrics) that the dashboard shows.
-# Pattern:  "column": ("label on the page", "unit", number of decimal places)
+# Metrics shown in the dashboard: column -> (label, unit, decimal places).
+# The order determines the display order. New entries appear automatically in the ranking
+# dropdown, the tiles, the profile chart and the data table. Two sizes are fixed and need
+# adjusting: the y-axis range in charts.profile_chart() and the .tiles grid in style.css.
 METRICS = {
     "marktkap": ("Marktkapitalisierung", "Mrd. €", 1),
     "umsatz": ("Umsatz", "Mrd. €", 1),
@@ -43,47 +43,55 @@ METRICS = {
 
 
 def load_data():
-    """Read the CSV file and return a table (DataFrame) with one row per company."""
-    # The columns are separated by ";". The encoding "utf-8-sig" makes sure that
-    # umlauts are read correctly and removes an invisible marker at the file start.
+    """Load the dataset from data/dax_data.csv.
+
+    The path is relative, so the app must be started from the project root.
+
+    Returns:
+        pandas.DataFrame: One row per company, indexed by company name. Contains all
+        columns from COLUMNS (monetary totals in EUR billions, dax_seit as datetime)
+        plus the derived column "marge" (net profit margin in percent). Missing
+        values are NaN.
+
+    Raises:
+        FileNotFoundError: If the CSV file does not exist.
+        KeyError: If a column listed in COLUMNS is missing from the CSV file.
+    """
+    # utf-8-sig strips the byte order mark at the start of the file, which would
+    # otherwise become part of the first column name.
     df = pd.read_csv("data/dax_data.csv", sep=";", encoding="utf-8-sig")
-
-    # Keep only the columns listed in COLUMNS, then give them their short names.
     df = df[list(COLUMNS)].rename(columns=COLUMNS)
-
-    # Turn text like "1995-09-18" into a real date, so we can ask for its year.
     df["dax_seit"] = pd.to_datetime(df["dax_seit"])
-
-    # Calculate a new column: how many percent of the revenue remain as profit?
-    # pandas does this for all rows at once, we do not need a loop.
     df["marge"] = df["gewinn"] / df["umsatz"] * 100
 
-    # Use the company name as row label. Now df.loc["SAP"] returns the SAP row.
-    # drop=False keeps "name" as a normal column as well.
+    # Keep "name" as a column as well, since the charts use it for labels and filters.
     return df.set_index("name", drop=False)
 
 
 def format_number(value, unit, decimals):
-    """Format a number the German way, e.g. 1234.5 -> '1.234,5 €'."""
-    # Some values are missing in the CSV. pandas calls them NaN ("not a number").
+    """Format a number using German separators, e.g. 1234.5 -> "1.234,5 €".
+
+    Args:
+        value: Number to format. NaN is rendered as an en dash.
+        unit: Unit appended after a non-breaking space, or "" for none.
+        decimals: Number of decimal places.
+
+    Returns:
+        str: The formatted number.
+    """
     if pd.isna(value):
         return "–"
 
-    # Python formats numbers the English way: 1,234.5
-    # The "," adds thousands separators, ".1f" means one decimal place.
+    # Swap the separators via a temporary space. This avoids a dependency on the
+    # system locale, which may not be installed on the server.
     text = f"{value:,.{decimals}f}"
-
-    # Swap "," and "." to get the German way: 1.234,5
-    # The space is only a temporary placeholder, so that we do not mix them up.
     text = text.replace(",", " ").replace(".", ",").replace(" ", ".")
 
-    # \u00a0 is a space that never breaks into a new line ("5" and "€" stay together).
-    # strip() removes this space again if there is no unit.
+    # strip() removes the trailing non-breaking space if there is no unit.
     return f"{text}\u00a0{unit}".strip()
 
 
 def format_value(value, metric):
-    """Format the value of a metric. Unit and decimals are looked up in METRICS."""
-    # Each entry has three parts. "_" means: we do not need this part (the label).
+    """Format a value with the unit and precision defined for the metric in METRICS."""
     _, unit, decimals = METRICS[metric]
     return format_number(value, unit, decimals)

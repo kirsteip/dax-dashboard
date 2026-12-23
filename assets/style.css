@@ -1,36 +1,25 @@
 /*
-  style.css - the look of the page.
-  Dash automatically loads all files in the "assets" folder.
+  Styles for the DAX 40 dashboard. Dash serves all files in assets/ automatically.
 
-  How CSS works:   selector { property: value; }
-    header   selects all <header> elements   (html.Header in app.py)
-    .card    selects by class, with a dot    (className="card" in app.py)
-
-  Words that appear often:
-    display: flex    puts elements next to each other
-    display: grid    arranges elements in rows and columns
-    gap              space between elements
-    padding          space inside an element
-    margin           space outside an element
-    border-radius    rounded corners
+  Class names correspond to the className arguments in app.py. Chart colors and fonts
+  are set separately in charts.py.
 */
 
-/* Colors with names. Use them with var(--name). Change them here to restyle the page. */
+/* Design tokens */
 :root {
   --page: #f4f5f7;    /* page background */
-  --ink: #191919;     /* important text */
-  --muted: #666666;   /* less important text */
-  --line: #e4e6ea;    /* thin lines and borders */
-  --navy: #0f2138;    /* big box at the top */
-  --blue: #257de0;    /* selected company (same color as in charts.py) */
-  --orange: #f47230;  /* company to compare with (same color as in charts.py) */
-  --Dash-Fill-Interactive-Strong: var(--blue); /* accent color of the Dash dropdowns */
+  --ink: #191919;     /* primary text */
+  --muted: #666666;   /* secondary text */
+  --line: #e4e6ea;    /* borders and dividers */
+  --navy: #0f2138;    /* hero background */
+  --blue: #257de0;    /* selected company, must match BLUE in charts.py */
+  --orange: #f47230;  /* comparison company, must match ORANGE in charts.py */
+  --Dash-Fill-Interactive-Strong: var(--blue); /* accent color of the built-in Dash components */
 }
 
-/* Padding and border count as part of the width. This makes sizes easier to plan. */
 * { box-sizing: border-box; }
 
-/* Basic settings for the whole page */
+/* Base */
 body {
   margin: 0;
   background: var(--page);
@@ -38,57 +27,54 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* The content is centered and never wider than 1360 pixels */
 main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
 h1, h2, p { margin: 0; }
 
-/* Top line with logo and dropdowns */
+/* Header with logo and company selection */
 header { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 20px; }
 .logo { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
 .filters { display: flex; gap: 16px; }
 .filters label { width: 250px; font-size: 13px; color: var(--muted); }
 .filters label > span { display: block; margin-bottom: 6px; }
-/* Small colored dots that explain what blue and orange mean */
+/* Color key for the selected and the comparison company, replaces a chart legend */
 .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
 .blue { background: var(--blue); }
 .orange { background: var(--orange); }
 
-/* Big dark box with the selected company */
+/* Hero: selected company */
 .hero {
   display: flex; justify-content: space-between; align-items: end; gap: 32px;
   min-height: 200px; padding: 32px 36px;
   background: var(--navy); color: white; border-radius: 16px;
 }
-/* clamp(min, ideal, max): the font grows with the window, but only within these limits */
 .hero h1 { margin: 6px 0 8px; font-size: clamp(34px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
 .hero-meta { color: #b4c0d0; font-size: 15px; }
 .hero-note { max-width: 60ch; margin-top: 14px; font-size: 13px; color: #dfe6ef; }
 .hero-value { flex-shrink: 0; text-align: right; }
 .hero-value strong { display: block; margin: 4px 0 8px; font-size: clamp(30px, 4vw, 48px); font-weight: 650; letter-spacing: -0.02em; }
 
-/* Row of tiles with the metrics.
-   The lines between the tiles are the gray background showing through the 1px gap. */
+/* Metric tiles. The dividers are the container background showing through the 1px gap.
+   The column count matches the six tiles (all METRICS except the market value). */
 .tiles {
   display: grid; grid-template-columns: repeat(6, 1fr); gap: 1px; margin: 16px 0;
   background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
 }
 .tile { padding: 18px 20px; background: white; font-size: 12.5px; color: var(--muted); }
 .tile strong { display: block; margin: 6px 0 8px; font-size: 24px; font-weight: 650; color: var(--ink); letter-spacing: -0.01em; white-space: nowrap; }
-/* "p + p" selects a paragraph that directly follows another paragraph */
 .tile p + p { margin-top: 4px; }
 .tile-label { font-size: 13px; }
 
-/* Charts: two columns of equal width (1fr = one part of the free space) */
+/* Chart grid. min-width: 0 allows the charts to shrink below their content width. */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .card { min-width: 0; padding: 22px 24px; background: white; border: 1px solid var(--line); border-radius: 16px; }
-/* The ranking is so tall that it uses two rows */
+/* Used by the ranking chart, which spans two rows */
 .tall { grid-row: span 2; }
 .card-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
 .card-head .dash-dropdown { width: 210px; flex-shrink: 0; }
 h2 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
 .card-head p { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 
-/* Table with all data. tabular-nums makes all digits equally wide, so numbers line up. */
+/* Data table. tabular-nums aligns the digits across rows. */
 details { margin-top: 16px; overflow-x: auto; }
 summary { cursor: pointer; font-weight: 600; }
 table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -97,15 +83,13 @@ th { color: var(--muted); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; }
 footer { margin-top: 20px; font-size: 12.5px; color: var(--muted); }
 
-/* Smaller screens: these rules only apply below the given window width */
-
-/* Tablets: one column for charts, three for tiles */
+/* Tablets */
 @media (max-width: 1000px) {
   .grid { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
 }
 
-/* Phones: everything below each other, two columns for tiles */
+/* Phones */
 @media (max-width: 640px) {
   main { padding: 16px 12px 32px; }
   header, .hero, .filters, .card-head { flex-direction: column; align-items: stretch; }

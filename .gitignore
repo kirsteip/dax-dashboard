@@ -1,13 +1,11 @@
-# Files and folders listed here are ignored by Git
-
-# Virtual environment (everyone creates their own, see README)
+# Virtual environment
 .venv/
 
-# Python cache (created automatically)
+# Python bytecode
 __pycache__/
 *.pyc
 
-# Local settings and secrets
+# Secrets, editor and OS files
 .env
 .claude/
 .idea/
