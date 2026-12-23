@@ -2,11 +2,11 @@
 
 The data comes from two sources:
 
-    data/dax_data.csv  company details and a snapshot of all metrics
-    data/dax.db        current figures, created by fetch_data.py (optional)
+    data/dax.db        current figures, created by fetch_data.py
+    data/dax_data.csv  company details, additional metrics and sample data
 
-Without a complete database, the app uses the CSV file only. This module is independent
-of Dash and Plotly.
+Without a complete database, all figures come from the CSV file. This module is
+independent of Dash and Plotly.
 """
 from pathlib import Path
 

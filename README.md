@@ -8,8 +8,9 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 
 ![Dashboard comparing SAP and Allianz](docs/screenshot.jpg)
 
-> **Note:** The app works out of the box with a static dataset (`data/dax_data.csv`). Current figures can be
-> loaded from the [Eulerpool API](https://eulerpool.com/financial-data-api), see [Updating the data](#updating-the-data).
+Prices, market values, revenue and profit are retrieved from the
+[Eulerpool API](https://eulerpool.com/financial-data-api) and stored in a SQLite database. The live demo is updated
+automatically, usually once a week.
 
 ## Features
 
@@ -17,7 +18,7 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 - Key figures shown next to the DAX median
 - Ranking of all companies by a selectable metric
 - Rank profile, market value vs. revenue, price-earnings ratios within the sector, and sector weights
-- Current figures from an API, stored in a local SQLite database
+- Automatic updates from an API within its request limits
 - Date of the figures and date of retrieval shown for each selected company
 - Full data table and a responsive layout for smaller screens
 
@@ -36,23 +37,25 @@ python app.py
 
 Then open <http://localhost:8050>. If the port is already in use, run `PORT=8051 python app.py`.
 
-## Updating the data
+This starts the app with the sample data included in the repository. To load current figures, continue with the next
+section.
 
-`fetch_data.py` retrieves current figures and stores them in `data/dax.db`. It requires a free
-[API key](https://eulerpool.com/developers/register).
+## Loading current figures
+
+This step requires a free [API key](https://eulerpool.com/developers/register).
 
 ```bash
 cp .env.example .env      # then enter the key in .env
 python fetch_data.py
 ```
 
-Restart the app afterwards. The script respects the limits of the free plan (100 requests per day, 1,000 per month):
+Restart the app afterwards. `fetch_data.py` creates the database `data/dax.db` and respects the limits of the free
+plan (100 requests per day, 1,000 per month):
 
 - A full update takes 81 requests. Quotes are refreshed after 7 days, financial reports after 30 days.
 - Every request is logged in the database. The script stops at the limit, and the next run continues from there.
-- It is safe to run the script daily, e.g. with cron. If all data is recent, no requests are sent.
-
-The app uses the database once it contains every company, and the CSV file until then.
+- For automatic updates, run the script daily, e.g. with cron or a systemd timer. If all data is recent, no requests
+  are sent.
 
 ## Project structure
 
@@ -64,8 +67,8 @@ The app uses the database once it contains every company, and the CSV file until
 | `database.py` | Reads the current figures from the SQLite database |
 | `fetch_data.py` | Updates the database from the API |
 | `assets/style.css` | Styling |
-| `data/dax_data.csv` | Company details and static dataset |
 | `data/dax.db` | Current figures, created by `fetch_data.py` (not in the repository) |
+| `data/dax_data.csv` | Company details, additional metrics and sample data |
 | `docs/screenshot.jpg` | Image used in this README |
 
 ## Chart selection
@@ -81,17 +84,20 @@ The charts show the latest figures only. They are suited to comparisons, not to 
 
 ## Notes on the data
 
-- Price, market value, revenue, profit, price-earnings ratio and dividend yield come from the database, if available.
-  Employees, index weights and the expected price-earnings ratio always come from the CSV file.
-- In the CSV file, prices and market values are as of 17 December 2026, index weights as of 7 November 2026.
-- Revenue and profit cover the last 12 months. For the database, they are calculated from quarterly or half-year
-  reports, and the price-earnings ratio is the market value divided by this profit.
+The figures come from two sources:
+
+| Source | Content |
+|---|---|
+| Database (Eulerpool) | Price, market value, dividend yield, revenue, net profit |
+| CSV file (fixed date) | Company details, remarks, index weights (7 November 2026), number of employees and expected price-earnings ratio (17 December 2026) |
+
+- Revenue and profit cover the last 12 months and are calculated from quarterly or half-year reports.
+- The price-earnings ratio is the market value divided by this profit, the profit margin is profit divided by revenue.
 - Amounts in US dollars (Qiagen) are converted at the current reference rate of the European Central Bank.
-- The profit margin is calculated as net profit divided by revenue.
 - The revenue of banks and insurers depends on the definition used by the source and is only partly comparable with
   that of industrial companies. The same applies to their margins.
 - Missing values are shown as "–", e.g. the price-earnings ratio of companies that make a loss.
-- Remarks on individual companies are stored in the `Bemerkung` column and displayed in the dashboard.
+- As long as the database is missing or incomplete, all figures come from the CSV file.
 
 ## Roadmap
 
