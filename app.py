@@ -12,15 +12,15 @@ The page consists of a static layout and a single callback, update(), which rebu
 dynamic sections whenever the selection changes. The app keeps no state on the server,
 so it can run with multiple worker processes. User interface texts are in German.
 
-Related modules: data.py (dataset, metrics, formatting), charts.py (figures) and
-assets/style.css (styling, loaded automatically by Dash).
+Related files: data.py (dataset, metrics, formatting), database.py (current figures),
+charts.py (figures) and assets/style.css (styling, loaded automatically by Dash).
 """
 from dash import Dash, Input, Output, callback, dcc, html
 
 import charts
-from data import METRICS, format_number, format_value, load_data
+from data import METRICS, format_date, format_number, format_value, load_data
 
-# Loaded once per process and treated as read-only. Restart the app after updating the CSV.
+# Loaded once per process and treated as read-only. Restart the app after updating the data.
 df = load_data()
 
 names = sorted(df["name"], key=str.lower)
@@ -90,6 +90,24 @@ def kpi_tile(metric, company, other):
     ])
 
 
+def data_dates(name, color):
+    """Return a line stating how recent a company's figures are and when they were fetched.
+
+    Args:
+        name: Company name.
+        color: CSS class of the dot, "blue" or "orange".
+    """
+    row = df.loc[name]
+    if df.attrs["source"] == "csv":
+        text = f"Kurs vom {format_date(row['kurs_vom'])}  ·  Umsatz und Gewinn: letzte 12 Monate"
+    else:
+        text = (f"Kurs vom {format_date(row['kurs_vom'])} "
+                f"(abgerufen am {format_date(row['kurs_abruf'])})  ·  "
+                f"Umsatz und Gewinn: 12 Monate bis {format_date(row['bericht_bis'])} "
+                f"(abgerufen am {format_date(row['bericht_abruf'])})")
+    return html.P([html.I(className=f"dot {color}"), html.Strong(name), f"  ·  {text}"])
+
+
 def data_table():
     """Return an HTML table with all companies and all metrics."""
     header = html.Tr([html.Th("Unternehmen")] + [html.Th(label) for label, _, _ in METRICS.values()])
@@ -98,6 +116,17 @@ def data_table():
         for name, row in df.iterrows()
     ]
     return html.Table([html.Thead(header), html.Tbody(rows)])
+
+
+def data_sources():
+    """Return the footer content: dates of the figures from the CSV file and attribution."""
+    # Keep these dates in sync with the CSV file (see COLUMNS in data.py).
+    text = ("Erwartetes KGV und Mitarbeiter: 17.12.2026. Indexgewichte: 07.11.2026. "
+            "Keine Anlageberatung. ")
+    if df.attrs["source"] == "csv":
+        return text
+    # The license of the free API plan requires this attribution.
+    return [text, html.A("Data by Eulerpool", href="https://eulerpool.com")]
 
 
 # --- Layout -------------------------------------------------------------------
@@ -122,6 +151,7 @@ app.layout = html.Main([
     # Filled by update()
     html.Section(id="hero", className="hero"),
     html.Section(id="tiles", className="tiles"),
+    html.Section(id="dates", className="dates"),
 
     html.Div(className="grid", children=[
         card("Rangliste", "Alle Unternehmen im direkten Vergleich",
@@ -135,9 +165,7 @@ app.layout = html.Main([
     ]),
 
     html.Details(className="card", children=[html.Summary("Alle Daten als Tabelle"), data_table()]),
-    # Keep these dates in sync with the dataset (see COLUMNS in data.py).
-    html.Footer("Kurse und Marktkapitalisierung: 17.12.2026. Indexgewichte: 07.11.2026. "
-                "Umsatz und Gewinn: letzte 12 Monate. Keine Anlageberatung."),
+    html.Footer(data_sources()),
 ])
 
 
@@ -146,6 +174,7 @@ app.layout = html.Main([
 @callback(
     Output("hero", "children"),
     Output("tiles", "children"),
+    Output("dates", "children"),
     Output("ranking", "figure"),
     Output("profile", "figure"),
     Output("valuation", "figure"),
@@ -178,6 +207,7 @@ def update(company, other, metric):
     return (
         hero(df.loc[company]),
         tiles,
+        [data_dates(company, "blue"), data_dates(other, "orange") if other else None],
         charts.ranking_chart(df, metric, company, other),
         charts.profile_chart(df, company, other),
         charts.valuation_chart(df, company, other),

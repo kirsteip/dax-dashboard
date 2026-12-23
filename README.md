@@ -8,8 +8,8 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 
 ![Dashboard comparing SAP and Allianz](docs/screenshot.jpg)
 
-> **Note:** All data currently comes from a single static file (`data/dax_data.csv`) and is not updated
-> automatically. See [Roadmap](#roadmap) for the planned next step.
+> **Note:** The app works out of the box with a static dataset (`data/dax_data.csv`). Current figures can be
+> loaded from the [Eulerpool API](https://eulerpool.com/financial-data-api), see [Updating the data](#updating-the-data).
 
 ## Features
 
@@ -17,6 +17,8 @@ Live demo: [app.kirstein.cloud](https://app.kirstein.cloud)
 - Key figures shown next to the DAX median
 - Ranking of all companies by a selectable metric
 - Rank profile, market value vs. revenue, price-earnings ratios within the sector, and sector weights
+- Current figures from an API, stored in a local SQLite database
+- Date of the figures and date of retrieval shown for each selected company
 - Full data table and a responsive layout for smaller screens
 
 ## Getting started
@@ -34,20 +36,41 @@ python app.py
 
 Then open <http://localhost:8050>. If the port is already in use, run `PORT=8051 python app.py`.
 
+## Updating the data
+
+`fetch_data.py` retrieves current figures and stores them in `data/dax.db`. It requires a free
+[API key](https://eulerpool.com/developers/register).
+
+```bash
+cp .env.example .env      # then enter the key in .env
+python fetch_data.py
+```
+
+Restart the app afterwards. The script respects the limits of the free plan (100 requests per day, 1,000 per month):
+
+- A full update takes 81 requests. Quotes are refreshed after 7 days, financial reports after 30 days.
+- Every request is logged in the database. The script stops at the limit, and the next run continues from there.
+- It is safe to run the script daily, e.g. with cron. If all data is recent, no requests are sent.
+
+The app uses the database once it contains every company, and the CSV file until then.
+
 ## Project structure
 
 | File | Purpose |
 |---|---|
 | `app.py` | Page layout and interaction |
 | `charts.py` | One function per chart |
-| `data.py` | Loads the CSV file and formats numbers |
+| `data.py` | Loads the data and formats numbers |
+| `database.py` | Reads the current figures from the SQLite database |
+| `fetch_data.py` | Updates the database from the API |
 | `assets/style.css` | Styling |
-| `data/dax_data.csv` | Dataset |
+| `data/dax_data.csv` | Company details and static dataset |
+| `data/dax.db` | Current figures, created by `fetch_data.py` (not in the repository) |
 | `docs/screenshot.jpg` | Image used in this README |
 
 ## Chart selection
 
-The dataset is a snapshot without a time dimension. It is suited to comparisons, not to price histories.
+The charts show the latest figures only. They are suited to comparisons, not to price histories.
 
 | Chart | Question | Rationale |
 |---|---|---|
@@ -58,22 +81,27 @@ The dataset is a snapshot without a time dimension. It is suited to comparisons,
 
 ## Notes on the data
 
-- Share prices and market values are as of 17 December 2026, index weights as of 7 November 2026.
-  Revenue and profit cover the last 12 months.
+- Price, market value, revenue, profit, price-earnings ratio and dividend yield come from the database, if available.
+  Employees, index weights and the expected price-earnings ratio always come from the CSV file.
+- In the CSV file, prices and market values are as of 17 December 2026, index weights as of 7 November 2026.
+- Revenue and profit cover the last 12 months. For the database, they are calculated from quarterly or half-year
+  reports, and the price-earnings ratio is the market value divided by this profit.
+- Amounts in US dollars (Qiagen) are converted at the current reference rate of the European Central Bank.
 - The profit margin is calculated as net profit divided by revenue.
-- For banks, the revenue column contains total income. Their margins are only partly comparable with those of
-  industrial companies.
-- Missing values are shown as "–" (Bayer's price-earnings ratio due to a loss, Zalando's dividend yield).
+- The revenue of banks and insurers depends on the definition used by the source and is only partly comparable with
+  that of industrial companies. The same applies to their margins.
+- Missing values are shown as "–", e.g. the price-earnings ratio of companies that make a loss.
 - Remarks on individual companies are stored in the `Bemerkung` column and displayed in the dashboard.
 
 ## Roadmap
 
-- **Dynamic data:** retrieve the data dynamically from an external source instead of the static CSV file.
+- **Price history:** every update adds a snapshot to the database, which allows charts over time in the future.
 
 ## License
 
 The source code is available under the [MIT License](LICENSE). The license does not cover the dataset in `data/`,
-which contains figures from third-party sources.
+which contains figures from third-party sources. Data retrieved from the API is subject to the
+[terms of Eulerpool](https://eulerpool.com/financial-data-api/licensing).
 
 ---
 

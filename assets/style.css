@@ -64,6 +64,10 @@ header { display: flex; justify-content: space-between; align-items: end; gap: 2
 .tile p + p { margin-top: 4px; }
 .tile-label { font-size: 13px; }
 
+/* Dates of the displayed figures */
+.dates { margin: 0 4px 16px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.dates strong { font-weight: 600; color: var(--ink); }
+
 /* Chart grid. min-width: 0 allows the charts to shrink below their content width. */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .card { min-width: 0; padding: 22px 24px; background: white; border: 1px solid var(--line); border-radius: 16px; }
@@ -82,6 +86,7 @@ th, td { padding: 9px 10px; text-align: right; white-space: nowrap; border-botto
 th { color: var(--muted); font-weight: 500; }
 th:first-child, td:first-child { text-align: left; }
 footer { margin-top: 20px; font-size: 12.5px; color: var(--muted); }
+footer a { color: inherit; }
 
 /* Tablets */
 @media (max-width: 1000px) {

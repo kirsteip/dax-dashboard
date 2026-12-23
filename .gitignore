@@ -11,3 +11,6 @@ __pycache__/
 .idea/
 .vscode/
 .DS_Store
+
+# Database, created by fetch_data.py
+data/dax.db
